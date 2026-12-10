@@ -30,6 +30,24 @@ Use as base image in Dockerfile:
 FROM ghcr.io/embeddedcontainers/zephyr:arm-1.0.1SDK
 ```
 
+### What an image declares
+
+Each image's configuration says which Zephyr SDK it carries, so a tool can check it against a
+Zephyr workspace (whose `SDK_VERSION` file names the SDK it needs) without starting a container,
+or before pulling the image:
+
+| | Example | Images |
+|---|---|---|
+| `ZEPHYR_SDK_INSTALL_DIR` (environment) | `/opt/toolchains/zephyr-sdk-1.0.1` | all |
+| `org.zephyrproject.sdk.version` (label) | `1.0.1`, as in Zephyr's `SDK_VERSION` | all |
+| `org.zephyrproject.sdk.setup-args` (label) | `-t arm-zephyr-eabi`, or `-l` for LLVM | per-toolchain images |
+
+```
+$ docker image inspect ghcr.io/embeddedcontainers/zephyr:arm-1.0.1SDK \
+    --format '{{ index .Config.Labels "org.zephyrproject.sdk.version" }}'
+1.0.1
+```
+
 ## Build images locally
 
 Building images locally ensures you can trust the source of the image, as well as allow you to modify the container image configuration.

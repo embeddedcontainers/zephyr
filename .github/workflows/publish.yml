@@ -50,6 +50,27 @@ jobs:
           build-args: |
             ZEPHYR_SDK_VERSION=${{ matrix.sdk }}
 
+      - name: Load base image for checks
+        uses: docker/build-push-action@v5
+        with:
+          context: ./zephyr-base
+          file: ./zephyr-base/Dockerfile
+          load: true
+          platforms: linux/amd64
+          tags: zephyr-base-check
+          cache-from: type=gha,scope=zephyr-base-${{ matrix.sdk }}
+          build-args: |
+            ZEPHYR_SDK_VERSION=${{ matrix.sdk }}
+
+      - name: Check the SDK metadata matches the installed SDK
+        run: |
+          label=$(docker image inspect zephyr-base-check \
+            --format '{{ index .Config.Labels "org.zephyrproject.sdk.version" }}')
+          installed=$(docker run --rm zephyr-base-check \
+            sh -c 'cat "$ZEPHYR_SDK_INSTALL_DIR/sdk_version"')
+          echo "label: $label, installed: $installed"
+          test "$label" = "${{ matrix.sdk }}" && test "$installed" = "$label"
+
   gnu:
     needs: [base]
 
