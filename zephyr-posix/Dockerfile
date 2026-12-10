@@ -9,12 +9,17 @@ FROM ${BASE_IMAGE}
 
 ARG ZEPHYR_SDK_VERSION=1.0.1
 ARG ZEPHYR_SDK_INSTALL_DIR=/opt/toolchains/zephyr-sdk-${ZEPHYR_SDK_VERSION}
+# set by BuildKit per platform. native_sim's default (native_sim/native) is a 32-bit x86 build,
+# which needs multilib; Debian has no multilib on arm64, where native_sim/native/64 builds with
+# the host compiler.
+ARG TARGETARCH
 
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
   --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
-  apt-get -y update \
+  if [ "$TARGETARCH" = "amd64" ]; then cc="gcc-multilib"; else cc="gcc libc6-dev"; fi \
+  && apt-get -y update \
   && apt-get -y install --no-install-recommends \
-  gcc-multilib \
+  $cc \
   make \
   wget \
   && ${ZEPHYR_SDK_INSTALL_DIR}/setup.sh -c \
