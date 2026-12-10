@@ -56,7 +56,7 @@ _To build an image for multiple toolchains:_
 docker build --build-arg BASE_IMAGE="zephyr:base-1.0.1SDK" --build-arg ZEPHYR_SDK_TOOLCHAINS="-t arm-zephyr-eabi -t x86_64-zephyr-elf" -f "./zephyr/Dockerfile" -t zephyr:arm_x86-1.0.1SDK "./zephyr"
 ```
 
-_There is a different Dockerfile for Posix target like `native_sim`. To build:_
+_There is a different Dockerfile for Posix targets like `native_sim`. On amd64 it installs multilib for `native_sim`'s default 32-bit build; on arm64 (Apple silicon, Arm Linux hosts) Debian has no multilib, so build for `native_sim/native/64` there. To build:_
 
 ```
 docker build --build-arg BASE_IMAGE="zephyr:base-1.0.1SDK" -f "./zephyr-posix/Dockerfile" -t zephyr:posix-1.0.1SDK "./zephyr-posix"
