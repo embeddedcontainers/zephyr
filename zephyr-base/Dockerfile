@@ -29,6 +29,12 @@ RUN --mount=type=cache,target=/root/.cache/pip,sharing=locked \
 
 # Zephyr SDK
 
+# Declared in the image's config, so tools can read them without starting a container
+# (docker image inspect, or the registry): the version as in Zephyr's SDK_VERSION file, and
+# where the SDK is. The posix and per-toolchain images inherit both.
+ENV ZEPHYR_SDK_INSTALL_DIR=${ZEPHYR_SDK_INSTALL_DIR}
+LABEL org.zephyrproject.sdk.version="${ZEPHYR_SDK_VERSION}"
+
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
   --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
   export sdk_file_name="zephyr-sdk-${ZEPHYR_SDK_VERSION}_linux-$(uname -m)_minimal.tar.xz" \
