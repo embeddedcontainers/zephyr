@@ -61,6 +61,8 @@ docker build --build-arg ZEPHYR_SDK_VERSION=1.0.1 -f "./zephyr-base/Dockerfile" 
 
 ```
 
+The other images take the SDK from the base image they're built on (`BASE_IMAGE`), so they need no `ZEPHYR_SDK_VERSION` of their own: build the base for the SDK you want, then the others from it.
+
 _To build an image for Arm Cortex-M targets:_
 
 
